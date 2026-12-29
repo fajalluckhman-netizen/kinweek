@@ -1,53 +1,42 @@
 name: Build Kinweek native Android APK
-
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-
     defaults:
       run:
         working-directory: android-native
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
+      - name: Configure Gradle
+        uses: gradle/actions/setup-gradle@v4
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
-
-      - name: Configure Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Build native APK
+      - name: Build native test APK
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon :app:assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk Kinweek-2.0.apk
-
+          cp app/build/outputs/apk/debug/app-debug.apk Kinweek-3.0.apk
       - name: Verify APK signature
         run: |
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Kinweek-2.0.apk
-          sha256sum Kinweek-2.0.apk > Kinweek-2.0.sha256
-
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Kinweek-3.0.apk
+          sha256sum Kinweek-3.0.apk > Kinweek-3.0.sha256
       - name: Downloadable APK
         uses: actions/upload-artifact@v4
         with:
-          name: Kinweek-2.0-APK
+          name: Kinweek-3.0-APK
           path: |
-            android-native/Kinweek-2.0.apk
-            android-native/Kinweek-2.0.sha256
+            android-native/Kinweek-3.0.apk
+            android-native/Kinweek-3.0.sha256
